@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Note Summarizer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background: #f4f4f4;
+    }
+    h2 {
+      color: #333;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    }
+    textarea, input[type="file"], button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #007BFF;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eef;
+      border-radius: 5px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Offline Note Summarizer</h2>
+    
+    <h3>Upload a File (txt, pdf, docx, xlsx):</h3>
+    <input type="file" id="fileInput">
+    <button onclick="uploadFile()">Summarize File</button>
+
+    <h3>Or Paste Your Text:</h3>
+    <textarea id="textInput" rows="6" placeholder="Enter text here..."></textarea>
+    <button onclick="summarizeText()">Summarize Text</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function uploadFile() {
+      const fileInput = document.getElementById("fileInput");
+      if (!fileInput.files.length) {
+        alert("Please select a file first.");
+        return;
+      }
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      const response = await fetch("http://127.0.0.1:5000/summarize-file", {
+        method: "POST",
+        body: formData
+      });
+
+      const data = await response.json();
+      document.getElementById("result").innerText = data.summary || data.error || "No summary found.";
+    }
+
+    async function summarizeText() {
+      const text = document.getElementById("textInput").value;
+      if (!text.trim()) {
+        alert("Please enter some text.");
+        return;
+      }
+
+      const response = await fetch("http://127.0.0.1:5000/summarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+
+      const data = await response.json();
+      document.getElementById("result").innerText = data.summary || data.error || "No summary found.";
+    }
+  </script>
+</body>
+</html>

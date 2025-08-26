@@ -1,0 +1,8 @@
+flask
+flask-cors
+nltk
+scikit-learn
+numpy
+python-docx
+openpyxl
+PyPDF2
